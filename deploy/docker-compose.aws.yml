@@ -1,0 +1,44 @@
+# The public AWS instance: layered on top of ../docker-compose.yml by deploy/redeploy.sh.
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.aws.yml up -d --build
+# Differences from local: only Caddy is reachable from outside (80/443, HTTPS); the database and
+# API have no host ports at all; the map serves Prettier (public code) and the agent uses Groq.
+services:
+  db:
+    ports: !reset [] # private: reachable only by the api container on the compose network
+    restart: unless-stopped
+
+  api:
+    ports: !reset []
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:?read from SSM Parameter Store by redeploy.sh}
+    volumes: !override
+      - ./targets/prettier:/prettier:ro # public code only: the API serves the source it indexed
+      - models:/models
+    command: ["cartograph index /prettier && cartograph embed /prettier && cartograph serve /prettier --host 0.0.0.0 --llm gpt-oss-120b"]
+    restart: unless-stopped
+
+  web:
+    ports: !reset []
+    volumes:
+      - ./deploy/nginx.aws.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/site/privacy.html:/usr/share/nginx/html/privacy.html:ro
+      - ./deploy/site/terms.html:/usr/share/nginx/html/terms.html:ro
+    restart: unless-stopped
+    logging: # access logs hold visitors' IP addresses: keep only the most recent ~30 MB
+      options: { max-size: 10m, max-file: "3" }
+
+  caddy:
+    image: caddy:2.10-alpine
+    depends_on: [web]
+    environment:
+      SITE_HOST: ${SITE_HOST:?set by redeploy.sh}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # certificates: keep them, Let's Encrypt limits re-issues
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

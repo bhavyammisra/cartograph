@@ -11,6 +11,7 @@ RUN uv export --frozen --no-dev --no-hashes --no-emit-project --no-annotate \
  && uv pip install --system --no-cache -r requirements.txt \
  && uv pip install --system --no-cache torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
 
+COPY README.md ./
 COPY src ./src
 RUN uv pip install --system --no-cache --no-deps .
 

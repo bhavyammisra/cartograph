@@ -28,13 +28,16 @@ export type AgentEvent =
 export function ask(q: string, onEvent: (e: AgentEvent) => void): () => void {
   if (DEMO) return replayDemo(q, onEvent)
   const source = new EventSource(`/api/ask?q=${encodeURIComponent(q)}`)
+  let finished = false
   source.onmessage = (m) => {
     const e = JSON.parse(m.data) as AgentEvent
     onEvent(e)
-    if (e.type === 'done' || e.type === 'error') source.close()
+    if (e.type === 'done' || e.type === 'error') { finished = true; source.close() }
   }
+  // A refused request (e.g. 429 from the rate limit) closes the stream before any message.
   source.onerror = () => {
-    if (source.readyState !== EventSource.CLOSED) onEvent({ type: 'error', text: 'Lost the connection to the API.' })
+    if (!finished) onEvent({ type: 'error', text: 'Lost the connection to the API, or it is busy. Try again in a minute.' })
+    finished = true
     source.close()
   }
   return () => source.close()

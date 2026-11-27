@@ -2,12 +2,13 @@
 
 Read this first when starting a new session. It says where the project stands right now. Rules for working live in `CLAUDE.md`; the full plan is `docs/PROJECT_GUIDE.md`; per-phase lessons are `docs/LEARNING_LOG.md`; background research is in `reports/`.
 
-**Last updated:** 8 November 2026
+**Last updated:** 27 November 2026
 
 ## Current state
 - **Phase:** 13 in progress. The Prettier evaluation is done (`eval/prettier/RESULTS.md`): 561 mined questions, search on all, agents on 60, Claude Code on 20.
 - **Demo live:** https://cartograph-teal.vercel.app (Vercel project `cartograph`, account bhavyammisra). Redeploy: `cartograph export targets/prettier --out web/public/demo --questions eval/prettier/demo-questions.txt`, `VITE_DEMO=1 npm run build` in `web/`, copy `web/dist` to a folder named `cartograph`, then `npx vercel deploy --prod --yes` there.
 - **Next step:** upload to PyPI as `cartograph-js` (package built and checked: `cd engine && uv build`, twine check passed, clean install indexed Express; needs Bhavyam's PyPI token: `uv publish`), v0.1.0 tag and GitHub Release (ask first), video, write-up. Still open: re-run the Express agent eval; optional Groq comparison.
+- **AWS deploy (in progress):** `deploy/` (see `deploy/DEPLOY.md`). Done: Free plan account (ap-south-1, $100 credits, ends 27 May 2027), $1/month budget `cartograph-1usd`. Next: Bhavyam stores a new Groq key with `deploy/deploy.sh groq-key`, then `deploy/deploy.sh up`, then verify the public URL.
 - **Blocked on:** Bhavyam: review `eval/express/handwritten.jsonl` and `eval/express/order.jsonl`, and set `"reviewed": true`.
 
 ## Phases
